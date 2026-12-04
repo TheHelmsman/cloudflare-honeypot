@@ -1,5 +1,7 @@
 {
-  "name": "worker-honeypot",
+  // Must match the Worker name shown in the Cloudflare dashboard
+  // (Workers & Pages -> your Worker), otherwise Workers Builds warns about a mismatch.
+  "name": "cloudflare-honeypot",
   "main": "src/index.js",
   "compatibility_date": "2025-01-01",
 
