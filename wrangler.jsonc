@@ -1,0 +1,23 @@
+{
+  "name": "worker-honeypot",
+  "main": "src/index.js",
+  "compatibility_date": "2025-01-01",
+
+  // Enables Workers Logs so console.warn() output is stored and searchable
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+
+  // Optional durable storage. Create the DB first:
+  //   npx wrangler d1 create honeypot
+  // then paste the returned database_id below and uncomment:
+  //
+  // ,"d1_databases": [
+  //   {
+  //     "binding": "DB",
+  //     "database_name": "honeypot",
+  //     "database_id": "REPLACE_WITH_YOUR_DATABASE_ID"
+  //   }
+  // ]
+}
