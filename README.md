@@ -200,6 +200,85 @@ npx wrangler delete                      # remove the Worker
 npx wrangler d1 delete honeypot          # remove the D1 database (if created)
 ```
 
+## Test (after deployment)
+
+### Test
+```bash
+# test command
+bash ./test.sh https://cloudflare-honeypot.helmsman527.workers.dev
+```
+
+### Output:
+```bash
+# Sample output:
+Testing https://cloudflare-honeypot.helmsman527.workers.dev
+User-Agent: honeypot-selftest/1.0
+
+[Fake status endpoints (GET -> 200)]
+  PASS  GET /
+  PASS  GET /status
+  PASS  GET /health
+  PASS  GET /api/v1/workers
+  PASS  GET /health has JSON content type
+  PASS  GET /health/ (trailing slash)
+  PASS  GET /status?x=<script> (query string)
+
+[HEAD requests]
+  PASS  HEAD /health
+  PASS  HEAD /nope
+
+[Unknown paths (GET -> 404)]
+  PASS  GET /admin
+  PASS  GET /.env
+  PASS  GET /wp-login.php
+  PASS  GET /api/v1/workers/extra
+  PASS  GET /HEALTH
+  FAIL  GET /../../etc/passwd
+        -> status 400, expected 404; response missing: "error":"Endpoint not found"; 
+
+[Fake task acceptance (POST/PUT/PATCH -> 202)]
+  PASS  POST /task
+  PASS  POST /execute
+  PASS  POST /job
+  PASS  POST /task/123
+  PASS  POST /job/run
+  PASS  POST /execute/
+  PASS  POST /task returns task- job_id
+  PASS  PUT /task
+  PASS  PATCH /execute
+  PASS  POST /task with empty body
+  PASS  POST /task with JSON body
+  PASS  POST /task?cmd=whoami (query string)
+  PASS  POST /task with 200 KB body (over capture limit)
+
+[job_id must be unique per request]
+  PASS  3 consecutive job_ids are distinct and non-empty
+
+[Invalid submissions (POST/PUT/PATCH -> 400)]
+  PASS  POST /
+  PASS  POST /health
+  PASS  POST /api/v1/workers
+  PASS  POST /tasks
+  PASS  POST /jobs
+  PASS  POST /execute-now
+  PASS  PUT /other
+  PASS  PATCH /status
+
+[Other methods]
+  PASS  DELETE /task -> 405
+  PASS  DELETE / -> 405
+  PASS  OPTIONS / -> 200 with Allow header
+
+============================================================
+39/40 tests passed, 1 failed
+
+Failures:
+  - GET /../../etc/passwd: status 400, expected 404; response missing: "error":"Endpoint not found"; 
+
+Tip: filter your own traffic in the logs with user_agent = 'honeypot-selftest/1.0'.
+
+```
+
 ## Original Python version
 
 This project is a port of a standalone Python `http.server` honeypot (`worker_honeypot.py`) that logged to a rotating file on a VPS or container. Use that version if you need a custom port, local file logging, or full control over response headers.
